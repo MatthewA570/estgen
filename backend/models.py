@@ -1,4 +1,3 @@
-
 from sqlalchemy import Column, Integer, String, Float, ForeignKey
 from sqlalchemy.orm import declarative_base, relationship
 
@@ -11,8 +10,7 @@ class Client(base):
     email = Column(String)
     phone = Column(String)
 
-    client = relationship("Client", back_populates="estimates")
-    line_items = relationship("LineItem", back_populates="estimate")
+    estimates = relationship("Estimate", back_populates="client")
 
 class Estimate(base):
     __tablename__ = 'estimate'
@@ -22,8 +20,12 @@ class Estimate(base):
     totalTax = Column(Float)
     grandTotal = Column(Float)
 
+    client = relationship("Client", back_populates="estimates")
+    line_items = relationship("LineItem", back_populates="estimate")
+
 class LineItem(base):
     __tablename__ = 'lineItem'
+    id = Column(Integer, primary_key=True, index=True)
     estimateID = Column(Integer, ForeignKey('estimate.id'))
     description = Column(String)
     quantity = Column(Integer)
