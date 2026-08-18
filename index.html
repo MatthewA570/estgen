@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create, preview, and download professional estimates in your browser.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <title>Estimate Generator</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxNjY1MzQiLz48cGF0aCBkPSJNMTggMThoMjh2MjhIMTh6IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNMjQgMjhoMTZNMjQgMzZoMTIiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPg==">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="pdf-generator.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="split-layout">
+    <section class="editor-panel" aria-labelledby="editorHeading">
+      <div class="panel-label" id="editorHeading">
+        <span class="panel-dot dot-blue" aria-hidden="true"></span>
+        Editor
+        <span class="save-status" id="saveStatus" role="status" aria-live="polite">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span class="save-text">Saved locally</span>
+        </span>
+      </div>
+
+      <noscript>
+        <p class="notice notice-error">JavaScript is required to create and download estimates.</p>
+      </noscript>
+
+      <details class="form-section settings-section" open>
+        <summary class="form-section-title">Business Details</summary>
+        <p class="section-help">Saved only in this browser and reused on future estimates.</p>
+        <div class="form-group">
+          <label for="businessName">Business Name <span aria-hidden="true">*</span></label>
+          <input type="text" id="businessName" autocomplete="organization" maxlength="120" required>
+        </div>
+        <div class="form-group">
+          <label for="businessLicense">License or Registration</label>
+          <input type="text" id="businessLicense" maxlength="120" placeholder="Optional">
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="businessAddr1">Address Line 1</label>
+            <input type="text" id="businessAddr1" autocomplete="address-line1" maxlength="160">
+          </div>
+          <div class="form-group">
+            <label for="businessAddr2">Address Line 2</label>
+            <input type="text" id="businessAddr2" autocomplete="address-line2" maxlength="160" placeholder="City, state, postal code">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="businessPhone">Phone</label>
+            <input type="tel" id="businessPhone" autocomplete="tel" maxlength="40">
+          </div>
+          <div class="form-group">
+            <label for="businessEmail">Email</label>
+            <input type="email" id="businessEmail" autocomplete="email" maxlength="254">
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-small" id="clearBusinessButton" type="button">Clear business details</button>
+      </details>
+
+      <section class="form-section" aria-labelledby="clientHeading">
+        <h2 class="form-section-title" id="clientHeading">Client Details</h2>
+        <div class="form-group">
+          <label for="clientName">Client Name <span aria-hidden="true">*</span></label>
+          <input type="text" id="clientName" autocomplete="name" spellcheck="true" maxlength="120" required>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="clientAddr1">Address Line 1</label>
+            <input type="text" id="clientAddr1" autocomplete="address-line1" maxlength="160">
+          </div>
+          <div class="form-group">
+            <label for="clientAddr2">Address Line 2</label>
+            <input type="text" id="clientAddr2" autocomplete="address-line2" maxlength="160" placeholder="City, state, postal code">
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="itemsHeading">
+        <h2 class="form-section-title" id="itemsHeading">Line Items</h2>
+        <div class="table-scroll">
+          <table id="itemsTable">
+            <thead>
+              <tr>
+                <th class="drag-column"><span class="sr-only">Reorder</span></th>
+                <th class="number-column">#</th>
+                <th>Description</th>
+                <th class="delete-column"><span class="sr-only">Delete</span></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+        <button class="btn btn-secondary" id="addItemButton" type="button">+ Add Line Item</button>
+      </section>
+
+      <div class="footer-actions">
+        <div class="form-group total-input-group">
+          <label for="grandTotalInput">Total Estimated Cost ($)</label>
+          <input type="number" id="grandTotalInput" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00">
+        </div>
+        <div class="action-row">
+          <button class="btn btn-ghost" id="clearEstimateButton" type="button">New Estimate</button>
+          <button class="btn btn-primary" id="downloadButton" type="button">Download PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-panel" aria-labelledby="previewHeading">
+      <div class="panel-label" id="previewHeading">
+        <span class="panel-dot dot-green" aria-hidden="true"></span>
+        Live Preview
+      </div>
+      <article class="preview-page" id="previewPage" aria-live="polite"></article>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "estimate-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A private, browser-based estimate builder with local PDF generation.",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check app.js && node --check pdf-generator.js && node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

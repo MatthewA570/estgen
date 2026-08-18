@@ -1,0 +1,15 @@
+.DS_Store
+.idea/
+.antigravity/
+.vscode/
+node_modules/
+dist/
+coverage/
+*.log
+*.pdf
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
