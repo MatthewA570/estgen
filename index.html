@@ -11,31 +11,52 @@
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxNjY1MzQiLz48cGF0aCBkPSJNMTggMThoMjh2MjhIMTh6IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNMjQgMjhoMTZNMjQgMzZoMTIiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPg==">
   <link rel="stylesheet" href="styles.css">
   <script defer src="pdf-generator.js"></script>
+  <script defer src="history-backup.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <nav class="view-switch" aria-label="Estimate view">
+    <button type="button" id="editView" aria-pressed="true">Edit</button>
+    <button type="button" id="previewView" aria-pressed="false">Preview</button>
+  </nav>
   <main class="split-layout">
     <section class="editor-panel" aria-labelledby="editorHeading">
       <div class="panel-label" id="editorHeading">
         <span class="panel-dot dot-blue" aria-hidden="true"></span>
-        Editor
+        <h1 id="estimateHeading">New estimate</h1>
         <span class="save-status" id="saveStatus" role="status" aria-live="polite">
           <span class="save-dot" aria-hidden="true"></span>
-          <span class="save-text">Saved locally</span>
+          <span class="save-text">New draft</span>
         </span>
       </div>
+
+      <button class="btn btn-ghost btn-small" id="clearEstimateButton" type="button">New estimate</button>
+
+      <button class="btn btn-secondary btn-small" id="saveHistory" type="button">Save to history</button>
+      <details class="form-section" id="history">
+        <summary class="form-section-title">Saved estimates</summary>
+        <ul id="historyList"></ul>
+        <p class="section-help">Back up saved estimates to a file. Save your current draft to history first to include it.</p>
+        <button type="button" class="btn btn-ghost btn-small" id="exportBackup">Download backup</button>
+        <button type="button" class="btn btn-ghost btn-small" id="importBackup">Restore from file</button>
+        <input type="file" id="backupFile" accept=".json,application/json" hidden>
+        <p id="backupStatus" role="status"></p>
+      </details>
+      <p id="historyStatus" role="status"></p>
 
       <noscript>
         <p class="notice notice-error">JavaScript is required to create and download estimates.</p>
       </noscript>
 
-      <details class="form-section settings-section" open>
-        <summary class="form-section-title">Business Details</summary>
-        <p class="section-help">Saved only in this browser and reused on future estimates.</p>
+      <details class="form-section settings-section" id="businessProfile" open>
+        <summary class="form-section-title" id="profileHeading">Business details</summary>
+        <p class="section-help" id="profileHelp">Saved only in this browser and reused on future estimates.</p>
         <div class="form-group">
           <label for="businessName">Business Name <span aria-hidden="true">*</span></label>
           <input type="text" id="businessName" autocomplete="organization" maxlength="120" required>
         </div>
+        <details id="contactDetails">
+          <summary>Contact and license details</summary>
         <div class="form-group">
           <label for="businessLicense">License or Registration</label>
           <input type="text" id="businessLicense" maxlength="120" placeholder="Optional">
@@ -60,11 +81,12 @@
             <input type="email" id="businessEmail" autocomplete="email" maxlength="254">
           </div>
         </div>
+        </details>
         <button class="btn btn-ghost btn-small" id="clearBusinessButton" type="button">Clear business details</button>
       </details>
 
       <section class="form-section" aria-labelledby="clientHeading">
-        <h2 class="form-section-title" id="clientHeading">Client Details</h2>
+        <h2 class="form-section-title" id="clientHeading">Prepared for</h2>
         <div class="form-group">
           <label for="clientName">Client Name <span aria-hidden="true">*</span></label>
           <input type="text" id="clientName" autocomplete="name" spellcheck="true" maxlength="120" required>
@@ -82,7 +104,10 @@
       </section>
 
       <section class="form-section" aria-labelledby="itemsHeading">
-        <h2 class="form-section-title" id="itemsHeading">Line Items</h2>
+        <h2 class="form-section-title" id="itemsHeading">Scope of work</h2>
+        <label class="pricing-option">
+          <input type="checkbox" id="itemizePricing"> Itemize pricing
+        </label>
         <div class="table-scroll">
           <table id="itemsTable">
             <thead>
@@ -90,6 +115,7 @@
                 <th class="drag-column"><span class="sr-only">Reorder</span></th>
                 <th class="number-column">#</th>
                 <th>Description</th>
+                <th class="amount-column" id="itemAmountHeading" scope="col" hidden>Amount ($)</th>
                 <th class="delete-column"><span class="sr-only">Delete</span></th>
               </tr>
             </thead>
@@ -100,21 +126,24 @@
       </section>
 
       <div class="footer-actions">
-        <div class="form-group total-input-group">
+        <div class="form-group total-input-group" id="manualPricing">
           <label for="grandTotalInput">Total Estimated Cost ($)</label>
-          <input type="number" id="grandTotalInput" min="0" max="999999999.99" step="0.01" inputmode="decimal" placeholder="0.00">
+          <input id="grandTotalInput" inputmode="decimal" placeholder="0.00" aria-describedby="manualTotalError">
+          <p class="pricing-error" id="manualTotalError" role="alert"></p>
         </div>
-        <div class="action-row">
-          <button class="btn btn-ghost" id="clearEstimateButton" type="button">New Estimate</button>
-          <button class="btn btn-primary" id="downloadButton" type="button">Download PDF</button>
+        <div class="form-group total-input-group" id="itemizedTotal" hidden>
+          <label for="calculatedTotal">Total Estimated Cost ($)</label>
+          <output id="calculatedTotal">—</output>
         </div>
       </div>
+      <p class="pricing-error" id="pricingError" role="alert"></p>
     </section>
 
     <section class="preview-panel" aria-labelledby="previewHeading">
       <div class="panel-label" id="previewHeading">
         <span class="panel-dot dot-green" aria-hidden="true"></span>
-        Live Preview
+        Preview
+        <button class="btn btn-primary btn-small" id="downloadButton" type="button">Download PDF</button>
       </div>
       <article class="preview-page" id="previewPage" aria-live="polite"></article>
     </section>

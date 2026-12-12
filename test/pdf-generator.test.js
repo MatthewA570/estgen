@@ -23,7 +23,7 @@ const sampleEstimate = {
 test('production HTML uses only local scripts', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const sources = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(sources, ['pdf-generator.js', 'app.js']);
+  assert.deepEqual(sources, ['pdf-generator.js', 'history-backup.js', 'app.js']);
   assert.match(html, /script-src 'self'/);
   assert.doesNotMatch(html, /\son(?:click|input|change|submit)=/i);
 });
@@ -54,4 +54,26 @@ test('paginates large estimates and escapes PDF control characters', async () =>
   assert.ok(pageCount >= 3);
   assert.ok(pdf.includes('prep \\(phase A\\) \\\\ labor'));
   assert.doesNotMatch(pdf, /\/JavaScript|\/JS\b/);
+});
+
+test('shows itemized amounts and repeats the amount heading on continuation pages', async () => {
+  const items = Array.from({ length: 70 }, (_, index) => `Task ${index + 1}`);
+  const itemAmounts = items.map((_, index) => index === 0 ? '$0.00' : '$1.05');
+  const blob = globalThis.createEstimatePdf({ ...sampleEstimate, items, itemAmounts, total: '$72.45' });
+  const pdf = Buffer.from(await blob.arrayBuffer()).toString('latin1');
+
+  assert.ok((pdf.match(/\(Amount\)/g) || []).length > 1);
+  assert.match(pdf, /\(\$0\.00\)/);
+  assert.match(pdf, /\(\$1\.05\)/);
+  assert.match(pdf, /\(\$72\.45\)/);
+});
+
+test('keeps a long itemized description and its price on printable pages', async () => {
+  const items = [Array.from({ length: 100 }, (_, index) => `Scope line ${index + 1}`).join('\n')];
+  const blob = globalThis.createEstimatePdf({ ...sampleEstimate, items, itemAmounts: ['$1,250.00'] });
+  const pdf = Buffer.from(await blob.arrayBuffer()).toString('latin1');
+
+  assert.match(pdf, /\(Scope line 100\)/);
+  assert.doesNotMatch(pdf, / -\d+\.\d+ Tm /);
+  assert.equal((pdf.match(/\(\$1,250\.00\)/g) || []).length, 2);
 });

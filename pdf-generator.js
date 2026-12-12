@@ -35,8 +35,8 @@
     return result;
   }
 
-  function wrapText(value, maxWidth, fontSize) {
-    const maxCharacters = Math.max(1, Math.floor(maxWidth / (fontSize * 0.5)));
+  function wrapText(value, maxWidth, fontSize, characterWidth = fontSize * 0.5) {
+    const maxCharacters = Math.max(1, Math.floor(maxWidth / characterWidth));
     const paragraphs = String(value).replace(/\r/g, '').split('\n');
     const lines = [];
 
@@ -143,7 +143,7 @@
     addText(`Estimate #: ${data.number}`, PAGE_WIDTH - MARGIN, 94, 10, false, '0.31 0.31 0.31', 'right');
 
     y = Math.max(y + 20, 165);
-    addText('Billed To:', MARGIN, y, 11, true);
+    addText('Prepared for:', MARGIN, y, 11, true);
     y += 17;
     data.client.filter(Boolean).forEach((detail) => {
       wrapText(detail, CONTENT_WIDTH, 10).forEach((line) => {
@@ -153,16 +153,22 @@
     });
     y += 20;
 
+    const itemized = Boolean(data.itemAmounts);
+    const amountX = PAGE_WIDTH - MARGIN - 6;
+    const pageBottom = PAGE_HEIGHT - 70;
+    const continuationHeaderY = 50;
+    const tableHeaderHeight = 25;
     const addTableHeader = () => {
       currentPage().push(fillRectCommand(MARGIN, y - 13, CONTENT_WIDTH, 24));
       addText('#', MARGIN + 6, y, 10, true);
       addText('Description', MARGIN + 34, y, 10, true);
-      y += 25;
+      if (itemized) addText('Amount', amountX, y, 10, true, '0 0 0', 'right');
+      y += tableHeaderHeight;
     };
     const addPage = () => {
       pages.push([]);
       pageIndex += 1;
-      y = 50;
+      y = continuationHeaderY;
       addText(`Estimate #${data.number}`, PAGE_WIDTH - MARGIN, 30, 9, false, '0.31 0.31 0.31', 'right');
       addTableHeader();
     };
@@ -173,20 +179,30 @@
       y += 20;
     } else {
       data.items.forEach((item, index) => {
-        const lines = wrapText(item, CONTENT_WIDTH - 55, 9);
+        // Allow a full font-size width per character to keep wide text out of the amount column.
+        const lines = itemized ? wrapText(item, CONTENT_WIDTH - 150, 9, 9)
+          : wrapText(item, CONTENT_WIDTH - 55, 9);
         const rowHeight = lines.length * 13 + 6;
-        if (y + rowHeight > PAGE_HEIGHT - 70) addPage();
+        if (y + rowHeight > pageBottom && rowHeight <= pageBottom - continuationHeaderY - tableHeaderHeight) {
+          addPage();
+        }
+        if (y + 13 > pageBottom) addPage();
         addText(`${index + 1}.`, MARGIN + 6, y, 9, false, '0.31 0.31 0.31');
-        lines.forEach((line, lineIndex) => addText(line, MARGIN + 34, y + lineIndex * 13, 9));
-        y += rowHeight;
+        if (itemized) addText(data.itemAmounts[index], amountX, y, 9, false, '0 0 0', 'right');
+        lines.forEach((line) => {
+          if (y + 13 > pageBottom) addPage();
+          addText(line, MARGIN + 34, y, 9);
+          y += 13;
+        });
+        y += 6;
       });
     }
 
-    if (y > PAGE_HEIGHT - 70) addPage();
+    if (y > pageBottom) addPage();
     y += 8;
     currentPage().push(lineCommand(MARGIN, y, PAGE_WIDTH - MARGIN, y));
     y += 23;
-    addText('Total Estimated Cost of Material and Labor:', PAGE_WIDTH - MARGIN - 95, y, 11, true, '0 0 0', 'right');
+    addText('Estimate total:', PAGE_WIDTH - MARGIN - 95, y, 11, true, '0 0 0', 'right');
     addText(data.total, PAGE_WIDTH - MARGIN, y, 11, true, '0.09 0.40 0.20', 'right');
 
     return buildPdf(pages.map((commands) => commands.join('\n')));
