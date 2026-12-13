@@ -250,17 +250,12 @@
   }
 
   function showSaveStatus(saved) {
-    const status = byId('saveStatus');
-    status.classList.toggle('saving', !saved);
-    status.querySelector('.save-text').textContent = saved ? 'Saved locally' : 'Local save unavailable';
+    byId('saveStatus').textContent = saved ? '' : 'Local save unavailable';
   }
 
   function scheduleSave() {
     byId('historyStatus').textContent = '';
     clearTimeout(saveTimer);
-    const status = byId('saveStatus');
-    status.classList.add('saving');
-    status.querySelector('.save-text').textContent = 'Saving…';
     saveTimer = setTimeout(() => {
       showSaveStatus(saveBusinessSettings() && saveEstimate());
     }, 250);
@@ -486,8 +481,8 @@
     byId('pricingError').textContent = '';
     byId('calculatedTotal').textContent = formatCurrency(cents);
     const preview = byId('previewPage');
-    byId('estimateHeading').textContent = textValue('clientName') ? 'Estimate for ' + textValue('clientName') : 'New estimate';
-    byId('profileHeading').textContent = textValue('businessName') || 'Business details';
+    byId('estimateHeading').textContent = textValue('clientName') ? 'Estimate for ' + textValue('clientName') : 'New Estimate';
+    byId('profileHeading').textContent = textValue('businessName') || 'Business Details';
     const header = element('div', 'p-header');
     const business = element('div');
     const businessName = textValue('businessName');
@@ -503,12 +498,12 @@
     const titleBlock = element('div');
     titleBlock.append(element('div', 'p-title', 'ESTIMATE'));
     const titleMeta = element('div', 'p-title-meta');
-    titleMeta.append(document.createTextNode(`Date: ${estimateDate}`), document.createElement('br'), document.createTextNode(`#${estimateNumber}`));
+    titleMeta.append(element('div', 'p-estimate-number', `#${estimateNumber}`), element('div', '', estimateDate));
     titleBlock.append(titleMeta);
     header.append(business, titleBlock);
 
     const billTo = element('div', 'p-bill-to');
-    billTo.append(element('div', 'p-bill-label', 'Prepared for:'));
+    billTo.append(element('div', 'p-bill-label', 'Prepared for'));
     billTo.append(element('div', `p-bill-name${textValue('clientName') ? '' : ' p-placeholder'}`, textValue('clientName') || 'Client Name'));
     appendBusinessMeta(billTo, textValue('clientAddr1'), 'p-bill-detail');
     appendBusinessMeta(billTo, textValue('clientAddr2'), 'p-bill-detail');
@@ -540,7 +535,7 @@
 
     const totalRow = element('div', 'p-total-row');
     totalRow.append(
-      element('span', 'p-total-label', 'Estimate total:'),
+      element('span', 'p-total-label', 'Estimate Total'),
       element('span', 'p-total-amount', formatCurrency(cents))
     );
     preview.replaceChildren(header, billTo, table, totalRow);
@@ -651,7 +646,7 @@
     historyId = null;
     if (historicalProfile) loadBusinessSettings();
     historicalProfile = false;
-    byId('profileHelp').textContent = 'Saved only in this browser and reused on future estimates.';
+    byId('profileHelp').textContent = '';
     byId('clearBusinessButton').hidden = false;
     byId('historyStatus').textContent = '';
     removeStorage(ESTIMATE_KEY);
@@ -722,6 +717,7 @@
     byId('clearEstimateButton').addEventListener('click', newEstimate);
     byId('clearBusinessButton').addEventListener('click', clearBusiness);
     byId('downloadButton').addEventListener('click', generatePdf);
+    byId('previewDownloadButton').addEventListener('click', generatePdf);
 
     renderItems();
     if (loaded) showSaveStatus(true);
