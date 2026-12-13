@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <title>Estimate Generator</title>
-  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMzNDNmM2UiLz48cGF0aCBkPSJNMTggMThoMjh2MjhIMTh6IiBmaWxsPSJub25lIiBzdHJva2U9IiNkY2VkZmYiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0yNCAyOGgxNk0yNCAzNmgxMiIgc3Ryb2tlPSIjZGNlZGZmIiBzdHJva2Utd2lkdGg9IjQiLz48L3N2Zz4=">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxNzE3MTUiLz48cGF0aCBkPSJNMTggMThoMjh2MjhIMTh6IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmQ0NDciIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0yNCAyOGgxNk0yNCAzNmgxMiIgc3Ryb2tlPSIjZmZkNDQ3IiBzdHJva2Utd2lkdGg9IjQiLz48L3N2Zz4=">
   <link rel="stylesheet" href="styles.css">
   <script defer src="pdf-generator.js"></script>
   <script defer src="history-backup.js"></script>
@@ -22,17 +22,26 @@
   <main class="split-layout">
     <section class="editor-panel" aria-labelledby="estimateHeading">
       <h1 class="sr-only" id="estimateHeading">New Estimate</h1>
-
-      <details class="form-section" id="history">
-        <summary>Saved Estimates</summary>
-        <ul id="historyList"></ul>
-        <div class="action-row">
-          <button class="btn btn-secondary btn-small" id="saveHistory" type="button">Save to history</button>
-          <button type="button" class="btn btn-ghost btn-small" id="exportBackup">Download backup</button>
-          <button type="button" class="btn btn-ghost btn-small" id="importBackup">Restore backup</button>
+      <nav class="section-rail" id="sectionRail" aria-label="Estimate sections">
+        <div class="section-rail-links">
+          <a href="#businessProfile" aria-current="location">Business</a>
+          <a href="#clientSection">Client</a>
+          <a href="#itemsSection">Line Items</a>
         </div>
-        <input type="file" id="backupFile" accept=".json,application/json" hidden>
-        <p id="backupStatus" role="status"></p>
+      </nav>
+
+      <details class="form-section editor-disclosure" id="history">
+        <summary>Saved Estimates</summary>
+        <div class="disclosure-body">
+          <ul id="historyList"></ul>
+          <div class="action-row">
+            <button class="btn btn-secondary btn-small" id="saveHistory" type="button">Save to history</button>
+            <button type="button" class="btn btn-ghost btn-small" id="exportBackup">Download backup</button>
+            <button type="button" class="btn btn-ghost btn-small" id="importBackup">Restore backup</button>
+          </div>
+          <input type="file" id="backupFile" accept=".json,application/json" hidden>
+          <p id="backupStatus" role="status"></p>
+        </div>
       </details>
       <p id="saveStatus" role="status"></p>
       <p id="historyStatus" role="status"></p>
@@ -41,44 +50,46 @@
         <p class="notice notice-error">JavaScript is required to create and download estimates.</p>
       </noscript>
 
-      <details class="form-section" id="businessProfile" open>
+      <details class="form-section" id="businessProfile" tabindex="-1" open>
         <summary class="form-section-title" id="profileHeading">Business Details</summary>
         <p id="profileHelp"></p>
         <div class="form-group">
           <label for="businessName">Business name <span aria-hidden="true">*</span></label>
           <input type="text" id="businessName" autocomplete="organization" maxlength="120" required>
         </div>
-        <details id="contactDetails">
+        <details class="editor-disclosure" id="contactDetails">
           <summary>Contact and License</summary>
-        <div class="form-group">
-          <label for="businessLicense">License or registration</label>
-          <input type="text" id="businessLicense" maxlength="120">
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="businessAddr1">Street address</label>
-            <input type="text" id="businessAddr1" autocomplete="address-line1" maxlength="160">
+          <div class="disclosure-body">
+            <div class="form-group">
+              <label for="businessLicense">License or registration</label>
+              <input type="text" id="businessLicense" maxlength="120">
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="businessAddr1">Street address</label>
+                <input type="text" id="businessAddr1" autocomplete="address-line1" maxlength="160">
+              </div>
+              <div class="form-group">
+                <label for="businessAddr2">Address line 2</label>
+                <input type="text" id="businessAddr2" autocomplete="address-line2" maxlength="160">
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="businessPhone">Phone</label>
+                <input type="tel" id="businessPhone" autocomplete="tel" maxlength="40">
+              </div>
+              <div class="form-group">
+                <label for="businessEmail">Email</label>
+                <input type="email" id="businessEmail" autocomplete="email" maxlength="254">
+              </div>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="businessAddr2">Address line 2</label>
-            <input type="text" id="businessAddr2" autocomplete="address-line2" maxlength="160">
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="businessPhone">Phone</label>
-            <input type="tel" id="businessPhone" autocomplete="tel" maxlength="40">
-          </div>
-          <div class="form-group">
-            <label for="businessEmail">Email</label>
-            <input type="email" id="businessEmail" autocomplete="email" maxlength="254">
-          </div>
-        </div>
         </details>
         <button class="btn btn-ghost btn-small" id="clearBusinessButton" type="button">Clear business details</button>
       </details>
 
-      <section class="form-section" aria-labelledby="clientHeading">
+      <section class="form-section" id="clientSection" aria-labelledby="clientHeading" tabindex="-1">
         <h2 class="form-section-title" id="clientHeading">Client Details</h2>
         <div class="form-group">
           <label for="clientName">Client name <span aria-hidden="true">*</span></label>
@@ -96,11 +107,17 @@
         </div>
       </section>
 
-      <section class="form-section" aria-labelledby="itemsHeading">
+      <section class="form-section" id="itemsSection" aria-labelledby="itemsHeading" tabindex="-1">
         <h2 class="form-section-title" id="itemsHeading">Line Items</h2>
-        <label class="pricing-option">
-          <input type="checkbox" id="itemizePricing"> Itemize pricing
-        </label>
+        <fieldset class="pricing-mode" id="pricingMode">
+          <legend class="sr-only">Pricing mode</legend>
+          <div class="pricing-options">
+            <input class="sr-only" type="radio" name="pricing-mode" id="flatPricing" checked>
+            <label for="flatPricing">Flat Total</label>
+            <input class="sr-only" type="radio" name="pricing-mode" id="itemizePricing">
+            <label for="itemizePricing">Itemized</label>
+          </div>
+        </fieldset>
         <div class="table-scroll">
           <table id="itemsTable">
             <thead>
@@ -121,13 +138,17 @@
       <footer class="estimate-footer">
         <div class="footer-actions">
           <div class="form-group total-input-group" id="manualPricing">
-            <label for="grandTotalInput">Estimate total ($)</label>
-            <input id="grandTotalInput" inputmode="decimal" placeholder="0.00" aria-describedby="manualTotalError">
+            <div class="total-readout">
+              <label for="grandTotalInput">Estimate total ($)</label>
+              <input id="grandTotalInput" inputmode="decimal" placeholder="0.00" aria-describedby="manualTotalError">
+            </div>
             <p class="pricing-error" id="manualTotalError" role="alert"></p>
           </div>
           <div class="form-group total-input-group" id="itemizedTotal" hidden>
-            <label for="calculatedTotal">Estimate total ($)</label>
-            <output id="calculatedTotal">—</output>
+            <div class="total-readout">
+              <label for="calculatedTotal">Estimate total ($)</label>
+              <output id="calculatedTotal">—</output>
+            </div>
           </div>
           <div class="action-row">
             <button class="btn btn-ghost btn-small" id="clearEstimateButton" type="button">New estimate</button>

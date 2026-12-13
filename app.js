@@ -109,7 +109,7 @@
     byId('clientAddr1').value = cleanText(stored.clientAddr1, 160);
     byId('clientAddr2').value = cleanText(stored.clientAddr2, 160);
     byId('grandTotalInput').value = String(stored.grandTotal ?? '').slice(0, 64);
-    byId('itemizePricing').checked = stored.itemizePricing === true;
+    byId(stored.itemizePricing === true ? 'itemizePricing' : 'flatPricing').checked = true;
     lineItems = normalizeItems(stored.lineItems);
     nextId = Math.max(1, ...lineItems.map((item) => item.id + 1));
     estimateNumber = /^\d{4}$/.test(String(stored.estimateNumber ?? stored.estNum ?? ''))
@@ -238,13 +238,15 @@
     for (const { key, entry } of entries) {
       const row = element('li', 'history-entry');
       row.append(element('span', '', entry.clientName + ' · #' + entry.estimateNumber + ' · ' + entry.estimateDate));
+      const actions = element('div', 'history-entry-actions');
       for (const label of ['Open', 'Duplicate']) {
         const button = element('button', 'btn btn-ghost btn-small', label);
         button.type = 'button';
         button.setAttribute('aria-label', label + ' estimate ' + entry.estimateNumber + ' for ' + entry.clientName);
         button.addEventListener('click', () => openHistory(key, label === 'Duplicate'));
-        row.append(button);
+        actions.append(button);
       }
+      row.append(actions);
       list.append(row);
     }
   }
@@ -551,6 +553,59 @@
     if (matchMedia('(max-width: 900px)').matches) window.scrollTo(0, preview ? 0 : editorScroll);
   }
 
+  function initializeSectionRail() {
+    const rail = byId('sectionRail');
+    const editor = rail.closest('.editor-panel');
+    const links = [...rail.querySelectorAll('a')];
+    const sections = links.map((link) => byId(link.hash.slice(1)));
+    const mobileView = matchMedia('(max-width: 900px)');
+    let current = 0;
+    let frame = 0;
+
+    function selectSection(index) {
+      if (index === current) return;
+      links[current].removeAttribute('aria-current');
+      links[index].setAttribute('aria-current', 'location');
+      current = index;
+    }
+
+    function updateSection() {
+      frame = 0;
+      if (!editor.getClientRects().length) return;
+      const scroller = mobileView.matches ? document.scrollingElement : editor;
+      const atEnd = scroller.scrollTop > 0 &&
+        scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+      const edge = rail.getBoundingClientRect().bottom + 32;
+      const index = sections.findLastIndex((section) => section.getBoundingClientRect().top <= edge);
+      // A short last section can be fully visible before its heading reaches the rail.
+      selectSection(atEnd ? sections.length - 1 : Math.max(index, 0));
+    }
+
+    function queueUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateSection);
+    }
+
+    links.forEach((link, index) => {
+      const section = sections[index];
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (section === byId('businessProfile')) section.open = true;
+        section.focus({ preventScroll: true });
+        section.scrollIntoView({ block: 'nearest' });
+        selectSection(index);
+      });
+    });
+    editor.addEventListener('scroll', queueUpdate, { passive: true });
+    window.addEventListener('scroll', queueUpdate, { passive: true });
+    window.addEventListener('resize', queueUpdate);
+    editor.addEventListener('focusin', (event) => {
+      const index = sections.findIndex((section) => section.contains(event.target));
+      if (index !== -1) selectSection(index);
+    });
+    queueUpdate();
+  }
+
   function identityError(field) {
     if (field.required && !field.value.trim()) return 'Enter the ' + (field.id === 'businessName' ? 'business' : 'client') + ' name.';
     return field.validity.typeMismatch ? 'Enter a valid email address.' : '';
@@ -653,7 +708,7 @@
     removeStorage(LEGACY_ESTIMATE_KEY);
     estimateFieldIds.forEach((id) => { byId(id).value = ''; });
     showManualTotalError('');
-    byId('itemizePricing').checked = false;
+    byId('flatPricing').checked = true;
     lineItems = [];
     nextId = 1;
     estimateDate = formatDate(new Date());
@@ -709,7 +764,7 @@
     byId('grandTotalInput').addEventListener('blur', () => {
       if (!byId('itemizePricing').checked) showManualTotalError(getPricing().error);
     });
-    byId('itemizePricing').addEventListener('change', () => {
+    byId('pricingMode').addEventListener('change', () => {
       renderItems();
       scheduleSave();
     });
@@ -720,6 +775,7 @@
     byId('previewDownloadButton').addEventListener('click', generatePdf);
 
     renderItems();
+    initializeSectionRail();
     if (loaded) showSaveStatus(true);
   }
 
