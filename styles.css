@@ -39,7 +39,10 @@
 * { margin: 0; }
 body {
   min-height: 100vh;
-  background: var(--bg-base);
+  background:
+    linear-gradient(120deg, rgb(10 15 22 / 76%), rgb(10 15 22 / 74%)),
+    url("blueprint-background.jpg") center / cover no-repeat,
+    var(--bg-base);
   color: var(--text-main);
   font-family: var(--ui-font);
   font-synthesis-weight: none;
@@ -134,23 +137,7 @@ button { touch-action: manipulation; }
   padding-bottom: 0;
   padding-inline-start: calc(var(--panel-padding) + var(--editor-rail-space));
   font-family: Geologica, system-ui, sans-serif;
-  background:
-    linear-gradient(90deg, transparent 46%, var(--bg-raised) 100%),
-    var(--bg-editor);
   scroll-padding-bottom: 8rem;
-}
-.editor-panel::before {
-  position: absolute;
-  z-index: -1;
-  top: var(--panel-padding);
-  right: var(--panel-padding);
-  width: min(44%, 22rem);
-  aspect-ratio: 1;
-  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 28%, transparent) 1px, transparent 1.5px) 0 0 / 6px 6px;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 76% 100%, 76% 24%, 0 24%);
-  mask-image: linear-gradient(215deg, #000, transparent 85%);
-  pointer-events: none;
-  content: "";
 }
 .editor-panel > * { flex-shrink: 0; }
 .editor-panel > [hidden] { display: none; }
