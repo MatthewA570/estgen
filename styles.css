@@ -49,10 +49,79 @@ body {
 button, input, textarea { font: inherit; }
 button { touch-action: manipulation; }
 
+.tape-divider {
+  --tape-case-size: 2rem;
+  position: relative;
+  width: var(--tape-case-size);
+  margin-block: .625rem;
+  pointer-events: none;
+}
+.tape-blade {
+  --tape-ink: #322500;
+  --tape-scale-inset: .5rem;
+  --tape-scale-length: calc(100% - 2 * var(--tape-scale-inset));
+  position: absolute;
+  inset: calc(var(--tape-case-size) - .375rem) .125rem 0;
+  border: 1px solid #a78726;
+  background-color: var(--primary);
+  background-image:
+    linear-gradient(var(--tape-ink), var(--tape-ink)),
+    repeating-linear-gradient(to bottom, var(--tape-ink) 0 1.5px, transparent 1.5px 20%),
+    repeating-linear-gradient(to bottom, var(--tape-ink) 0 1px, transparent 1px 4%);
+  background-position: left bottom var(--tape-scale-inset), left center, left center;
+  background-size: 44% 1.5px, 44% var(--tape-scale-length), 32% var(--tape-scale-length);
+  background-repeat: no-repeat;
+  color: #211900;
+  font: 700 .5625rem/1 Geologica, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.tape-blade b {
+  --mark-offset: calc(var(--tape-scale-inset) + var(--tape-scale-length) * var(--mark));
+  position: absolute;
+  top: var(--mark-offset);
+  right: .125rem;
+  transform: translateY(-50%);
+}
+.tape-blade b:nth-child(1) { --mark: .2; }
+.tape-blade b:nth-child(2) { --mark: .4; }
+.tape-blade b:nth-child(3) { --mark: .6; }
+.tape-blade b:nth-child(4) { --mark: .8; }
+.tape-blade b:nth-child(5) { --mark: 1; }
+.tape-blade::after {
+  position: absolute;
+  inset-inline: -2px;
+  bottom: 0;
+  height: 4px;
+  border: 1px solid #141410;
+  border-radius: 1px;
+  background: #858174;
+  content: "";
+}
+
+.tape-case {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: rotate(90deg);
+  width: var(--tape-case-size);
+  height: var(--tape-case-size);
+  /* Crop the source's white canvas around the illustrated housing. */
+  background: url("measuring_tape.png") 63.87% 29.14% / 157.42% 229.13% no-repeat;
+  clip-path: polygon(
+    1% 18%, 4% 14%, 13% 13%, 22% 6%, 34% 2%, 44% 0%, 56% 2%,
+    78% 7%, 84% 12%, 92% 14%, 96% 20%, 94% 27%, 95% 38%, 93% 45%,
+    93% 59%, 96% 64%, 99% 67%, 98% 75%, 100% 83%, 98% 95%, 98% 100%,
+    97% 95%, 91% 95%, 89% 88%, 75% 87%, 67% 92%, 61% 95%, 47% 95%,
+    32% 93%, 23% 92%, 14% 95%, 8% 94%, 3% 89%, 1% 83%, 3% 73%, 1% 58%,
+    1% 43%, 2% 31%, 2% 27%, 2% 24%
+  );
+}
+
 .split-layout {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   height: 100vh;
+  height: 100dvh;
 }
 .editor-panel, .preview-panel { overflow-y: auto; padding: var(--panel-padding); }
 .editor-panel {
@@ -64,11 +133,8 @@ button { touch-action: manipulation; }
   min-width: 0;
   padding-bottom: 0;
   padding-inline-start: calc(var(--panel-padding) + var(--editor-rail-space));
-  border-right: 1px solid var(--border);
   font-family: Geologica, system-ui, sans-serif;
   background:
-    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--primary) 28%, transparent) 0 1px, transparent 1px 48px) right 0 top / 12px 100% no-repeat,
-    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--primary) 16%, transparent) 0 1px, transparent 1px 12px) right 0 top / 5px 100% no-repeat,
     linear-gradient(90deg, transparent 46%, var(--bg-raised) 100%),
     var(--bg-editor);
   scroll-padding-bottom: 8rem;
@@ -439,7 +505,8 @@ tr.drag-over td { border-top: 2px solid var(--primary); }
 
 @media (max-width: 900px) {
   .split-layout { grid-template-columns: 1fr; height: auto; }
-  .editor-panel { border-right: 0; border-bottom: 1px solid var(--border); }
+  .tape-divider { display: none; }
+  .editor-panel { border-bottom: 1px solid var(--border); }
   .editor-panel, .preview-panel { overflow: visible; }
   .editor-panel { scroll-padding-bottom: 0; }
   .estimate-footer { position: static; }
@@ -460,7 +527,7 @@ tr.drag-over td { border-top: 2px solid var(--primary); }
 
 @media print {
   body { background: #fff; }
-  .editor-panel, .preview-panel > .preview-actions { display: none; }
+  .tape-divider, .editor-panel, .preview-panel > .preview-actions { display: none; }
   .split-layout { display: block; height: auto; }
   .preview-panel { padding: 0; overflow: visible; }
   .preview-page { min-height: 0; padding: 0; border: 0; box-shadow: none; }
