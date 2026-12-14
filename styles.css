@@ -441,7 +441,9 @@ tr.drag-over td { border-top: 2px solid var(--primary); }
 .preview-page {
   display: flex;
   flex-direction: column;
-  min-height: 760px;
+  aspect-ratio: 210 / 297;
+  max-width: 210mm;
+  margin-inline: auto;
   padding: var(--panel-padding);
   border: 1px solid var(--border);
   background: #fff;
@@ -517,7 +519,7 @@ tr.drag-over td { border-top: 2px solid var(--primary); }
   .tape-divider, .editor-panel, .preview-panel > .preview-actions { display: none; }
   .split-layout { display: block; height: auto; }
   .preview-panel { padding: 0; overflow: visible; }
-  .preview-page { min-height: 0; padding: 0; border: 0; box-shadow: none; }
+  .preview-page { aspect-ratio: auto; max-width: none; padding: 0; border: 0; box-shadow: none; }
 }
 
 .view-switch { display: none; }

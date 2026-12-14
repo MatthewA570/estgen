@@ -2,8 +2,8 @@
   'use strict';
 
   const POINTS_PER_MM = 72 / 25.4;
-  const PAGE_WIDTH = 612;
-  const PAGE_HEIGHT = 792;
+  const PAGE_WIDTH = 210 * POINTS_PER_MM;
+  const PAGE_HEIGHT = 297 * POINTS_PER_MM;
   const MARGIN = 43;
   const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 
@@ -97,7 +97,7 @@
       const pageId = 3 + index * 2;
       const streamId = pageId + 1;
       pageReferences.push(`${pageId} 0 R`);
-      objects[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${streamId} 0 R >>`;
+      objects[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH.toFixed(2)} ${PAGE_HEIGHT.toFixed(2)}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${streamId} 0 R >>`;
       objects[streamId] = `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
     });
     objects[2] = `<< /Type /Pages /Kids [${pageReferences.join(' ')}] /Count ${pageCount} >>`;

@@ -52,6 +52,7 @@ test('paginates large estimates and escapes PDF control characters', async () =>
   const pageCount = (pdf.match(/\/Type \/Page\b/g) || []).length;
 
   assert.ok(pageCount >= 3);
+  assert.equal((pdf.match(/\/MediaBox \[0 0 595\.28 841\.89\]/g) || []).length, pageCount);
   assert.ok(pdf.includes('prep \\(phase A\\) \\\\ labor'));
   assert.doesNotMatch(pdf, /\/JavaScript|\/JS\b/);
 });

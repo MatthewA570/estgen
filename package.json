@@ -4,8 +4,9 @@
   "private": true,
   "description": "A private, browser-based estimate builder with local PDF generation.",
   "scripts": {
+    "build:standalone": "node build-standalone.js",
     "test": "node --test",
-    "check": "node --check app.js && node --check pdf-generator.js && node --test"
+    "check": "node --check app.js && node --check pdf-generator.js && node --check build-standalone.js && node --test"
   },
   "engines": {
     "node": ">=18"
